@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadow-AI Monitoring System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="login-screen" class="app-container login-container" style="justify-content: center; align-items: center;">
+        <div class="glass-panel login-box fade-in">
+            <div class="login-header">
+                <i class="fa-solid fa-shield-halved brand-icon" style="font-size: 2.5rem; margin-bottom: 16px;"></i>
+                <h2>Shadow<span class="highlight">AI</span></h2>
+                <p class="text-secondary" style="margin-top: 8px; font-size: 0.875rem;">Authentication Gateway</p>
+            </div>
+            
+            <form id="login-form" onsubmit="app.login(event)">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="login-username" class="glass-input w-full" placeholder="Enter username" required>
+                </div>
+                <div class="form-group" style="margin-bottom: 24px;">
+                    <label>Password</label>
+                    <input type="password" id="login-password" class="glass-input w-full" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="glass-btn primary-btn w-full btn-lg" id="login-btn">
+                    Login
+                </button>
+                <div id="login-error" class="text-red-500 mt-16" style="display: none; font-size: 0.875rem; text-align: center;"></div>
+            </form>
+            
+            <div class="login-hints mt-16 text-secondary" style="font-size: 0.75rem; text-align: center; border-top: 1px solid rgba(var(--glass-border), 0.5); padding-top: 16px;">
+                <p><strong>Admin Access:</strong> Admin / Admin123</p>
+                <p><strong>Standard User:</strong> Any name / Any password</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Application Container -->
+    <div id="admin-app" class="app-container" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar glass-panel">
+            <div class="brand">
+                <i class="fa-solid fa-shield-halved brand-icon"></i>
+                <h2>Shadow<span class="highlight">AI</span></h2>
+            </div>
+            
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard-view">
+                    <i class="fa-solid fa-chart-pie"></i> Dashboard
+                </a>
+                <a href="#" class="nav-item" data-target="activity-view">
+                    <i class="fa-solid fa-list"></i> Activity Logs
+                </a>
+                <a href="#" class="nav-item" data-target="alerts-view">
+                    <i class="fa-solid fa-bell"></i> Alerts <span class="badge" id="alert-badge">0</span>
+                </a>
+                <a href="#" class="nav-item" data-target="policies-view">
+                    <i class="fa-solid fa-scale-balanced"></i> Policies
+                </a>
+                <a href="#" class="nav-item" data-target="simulator-view">
+                    <i class="fa-solid fa-flask"></i> Simulator
+                </a>
+                <hr style="border-top: 1px solid rgba(var(--glass-border), 0.5); border-bottom: none; margin: 8px 16px;">
+                <a href="#" class="nav-item" data-target="reports-view">
+                    <i class="fa-solid fa-file-contract"></i> Analytics & Reports
+                </a>
+                <a href="#" class="nav-item" data-target="setup-view">
+                    <i class="fa-solid fa-gear"></i> Setup & Deployment
+                </a>
+            </nav>
+
+            <div class="theme-toggle">
+                <button id="theme-btn" class="glass-btn">
+                    <i class="fa-solid fa-moon"></i>
+                    <span>Toggle Theme</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="top-header glass-panel">
+                <h1 id="page-title">Monitoring Dashboard</h1>
+                <div class="header-actions">
+                    <button class="glass-btn icon-btn" onclick="app.refreshData()" title="Refresh Data">
+                        <i class="fa-solid fa-rotate-right"></i>
+                    </button>
+                    <button class="glass-btn primary-btn btn-sm" onclick="app.logout()" style="margin-left: 8px;">
+                        <i class="fa-solid fa-right-from-bracket"></i> Logout
+                    </button>
+                    <div class="user-profile" style="margin-left: 16px;">
+                        <img src="https://ui-avatars.com/api/?name=Admin&background=random" alt="Admin" class="avatar">
+                    </div>
+                </div>
+            </header>
+
+            <div class="content-wrapper">
+                
+                <!-- Dashboard View -->
+                <section id="dashboard-view" class="view-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card glass-panel fade-in">
+                            <div class="stat-icon blue">
+                                <i class="fa-solid fa-globe"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Total Events</h3>
+                                <div class="stat-value" id="stat-total-events">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel fade-in" style="animation-delay: 0.1s;">
+                            <div class="stat-icon purple">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Total Users</h3>
+                                <div class="stat-value" id="stat-total-users">0</div>
+                            </div>
+                        </div>
+                        <div class="stat-card glass-panel fade-in" style="animation-delay: 0.2s;">
+                            <div class="stat-icon red">
+                                <i class="fa-solid fa-triangle-exclamation"></i>
+                            </div>
+                            <div class="stat-details">
+                                <h3>Active Alerts</h3>
+                                <div class="stat-value" id="stat-active-alerts">0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="chart-container glass-panel fade-in" style="animation-delay: 0.3s;">
+                            <h3>Risk Level Distribution</h3>
+                            <div class="canvas-wrapper">
+                                <canvas id="riskChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="recent-alerts-container glass-panel fade-in" style="animation-delay: 0.4s;">
+                            <h3>Recent Critical Alerts</h3>
+                            <div class="custom-scrollbar" id="recent-alerts-list">
+                                <!-- Populated dynamically -->
+                                <div class="empty-state">No recent alerts found.</div>
+                            </div>
+                        </div>
+                        
+                        <div class="top-platforms-container glass-panel fade-in" style="animation-delay: 0.5s;">
+                            <h3>Most Used Platforms</h3>
+                            <div class="custom-scrollbar" id="top-platforms-list">
+                                <!-- Populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Activity Logs View -->
+                <section id="activity-view" class="view-section">
+                    <div class="table-container glass-panel">
+                        <div class="table-header">
+                            <h3>AI Platform Interactions</h3>
+                            <input type="text" id="log-search" class="glass-input" placeholder="Search logs...">
+                        </div>
+                        <div class="table-responsive custom-scrollbar">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>User</th>
+                                        <th>Platform</th>
+                                        <th>Time</th>
+                                        <th>Risk</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="logs-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Alerts View -->
+                <section id="alerts-view" class="view-section">
+                    <div class="table-container glass-panel">
+                        <div class="table-header">
+                            <h3>System Alerts</h3>
+                        </div>
+                        <div class="table-responsive custom-scrollbar">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Severity</th>
+                                        <th>Message</th>
+                                        <th>User ID</th>
+                                        <th>URL</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="alerts-table-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Policies View -->
+                <section id="policies-view" class="view-section">
+                    <div class="policies-grid">
+                        <div class="table-container glass-panel">
+                            <div class="table-header">
+                                <h3>AI Service Policies</h3>
+                            </div>
+                            <div class="table-responsive custom-scrollbar">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>AI Service (Domain)</th>
+                                            <th>Name</th>
+                                            <th>Baseline Risk</th>
+                                            <th>Policy Action</th>
+                                            <th>Update</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="policies-table-body">
+                                        <!-- Populated dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Simulator View -->
+                <section id="simulator-view" class="view-section">
+                    <div class="simulator-container glass-panel">
+                        <div class="table-header">
+                            <h3>Real-Time Testing Simulator</h3>
+                            <p class="text-secondary" style="font-size: 0.875rem; margin-top: 8px;">
+                                Simulate employee interactions with AI platforms to test the organization's Risk Engine.
+                            </p>
+                        </div>
+                        <div class="simulator-form">
+                            <form id="sim-form" onsubmit="app.runSimulation(event)">
+                                <div class="form-group">
+                                    <label>Simulated Employee (User ID)</label>
+                                    <input type="text" id="sim-user" class="glass-input w-full" value="jane.doe" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label>AI Platform</label>
+                                    <select id="sim-domain" class="glass-input w-full" required>
+                                        <option value="chatgpt.com">ChatGPT (chatgpt.com)</option>
+                                        <option value="claude.ai">Claude (claude.ai)</option>
+                                        <option value="github.com/copilot">GitHub Copilot (github.com/copilot)</option>
+                                        <option value="gemini.google.com">Google Gemini (gemini.google.com)</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Prompt / Interaction Text (Simulated Data)</label>
+                                    <textarea id="sim-input" class="glass-input w-full" rows="5" placeholder="Enter the text the user is supposedly sending to the AI..." required></textarea>
+                                </div>
+
+                                <div class="form-actions">
+                                    <button type="submit" class="glass-btn primary-btn" id="sim-submit-btn">
+                                        <i class="fa-solid fa-paper-plane"></i> Send Telemetry
+                                    </button>
+                                </div>
+                            </form>
+                            <div id="sim-result" class="sim-result mt-16" style="display: none;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Reports View -->
+                <section id="reports-view" class="view-section">
+                    <div class="table-container glass-panel" style="max-width: 800px; margin: 0 auto;">
+                        <div class="table-header" style="border-bottom: 1px solid rgba(var(--glass-border), 0.5); padding-bottom: 16px; margin-bottom: 24px;">
+                            <h3><i class="fa-solid fa-file-lines" style="color: var(--accent-blue); margin-right: 8px;"></i> Monthly AI Usage Report</h3>
+                            <button class="glass-btn btn-sm" onclick="app.fetchReports()"><i class="fa-solid fa-rotate"></i> Refresh Report</button>
+                        </div>
+                        
+                        <div id="report-content" class="report-content" style="font-size: 1.1rem; line-height: 1.8;">
+                            <!-- Populated dynamically -->
+                            <div class="empty-state"><i class="fa-solid fa-spinner fa-spin"></i> Generating report...</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Setup View -->
+                <section id="setup-view" class="view-section">
+                    <div class="simulator-container glass-panel" style="max-width: 800px; margin: 0 auto;">
+                        <div class="table-header">
+                            <h3><i class="fa-solid fa-building-circle-check" style="color: var(--accent-green); margin-right: 8px;"></i> Organization System Setup</h3>
+                            <p class="text-secondary" style="font-size: 0.875rem; margin-top: 8px;">
+                                Register your network and deploy the monitoring agents across your workforce.
+                            </p>
+                        </div>
+                        
+                        <div class="simulator-form" style="margin-top: 32px;">
+                            <h4 style="margin-bottom: 16px; color: var(--accent-blue);">1. Organization Details</h4>
+                            <form id="setup-form" onsubmit="app.submitOrgSetup(event)">
+                                <div class="form-group">
+                                    <label>Organization Name</label>
+                                    <input type="text" id="setup-org-name" class="glass-input w-full" placeholder="e.g. Acme Corp..." required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Organization Type</label>
+                                    <select id="setup-org-type" class="glass-input w-full" required>
+                                        <option value="Company">Company</option>
+                                        <option value="College">College / University</option>
+                                        <option value="Government">Government Office</option>
+                                    </select>
+                                </div>
+                                
+                                <hr style="border-top: 1px solid rgba(var(--glass-border), 0.5); border-bottom: none; margin: 32px 0;">
+                                
+                                <h4 style="margin-bottom: 16px; color: var(--accent-purple);">2. Deploy Shadow-AI Agent</h4>
+                                <p class="text-secondary" style="font-size: 0.875rem; margin-bottom: 24px;">Install the endpoint monitoring agent (Browser Extension or System Process) onto your organization's devices to begin telemetry collection.</p>
+                                
+                                <div class="form-actions" style="display: flex; gap: 16px;">
+                                    <button type="submit" class="glass-btn primary-btn" id="setup-submit-btn">
+                                        <i class="fa-solid fa-download"></i> Save & Deploy Agent
+                                    </button>
+                                </div>
+                            </form>
+                            <div id="setup-result" class="sim-result mt-16" style="display: none; padding: 16px; border-radius: 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--accent-green);">
+                                <h4 style="color: var(--accent-green); margin-bottom: 4px;"><i class="fa-solid fa-circle-check"></i> Setup Complete</h4>
+                                <p style="font-size: 0.875rem;">The Shadow-AI Monitoring Agent has been successfully dispatched to the network. Background monitoring has started.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Standard User Application Container -->
+    <div id="user-app" class="app-container" style="display: none; flex-direction: column;">
+        
+        <!-- User Top Nav -->
+        <header class="top-header glass-panel" style="margin: 16px; width: auto;">
+            <div class="brand">
+                <i class="fa-solid fa-shield-halved brand-icon" style="margin:0"></i>
+                <h2 style="margin-left: 12px; margin-bottom: 0;">Shadow<span class="highlight">AI</span> <span class="text-secondary" style="font-size: 0.875rem; font-weight: normal; margin-left: 8px;">| Employee Portal</span></h2>
+            </div>
+            
+            <div class="header-actions">
+                <button id="user-theme-btn" class="glass-btn icon-btn" onclick="app.toggleTheme()">
+                    <i class="fa-solid fa-moon user-theme-icon"></i>
+                </button>
+                <button class="glass-btn primary-btn btn-sm" onclick="app.logout()" style="margin-left: 16px;">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </button>
+                <div class="user-profile" style="margin-left: 16px;">
+                    <img id="user-avatar" src="https://ui-avatars.com/api/?name=User&background=random" alt="User" class="avatar">
+                </div>
+            </div>
+        </header>
+
+        <!-- User Main Content -->
+        <main class="main-content" style="padding: 0 16px 16px 16px; overflow-y: auto;">
+            <div style="max-width: 1000px; margin: 0 auto; width: 100%;">
+                
+                <div class="welcome-banner glass-panel" style="padding: 32px; border-radius: 20px; margin-bottom: 24px; text-align: center; background: linear-gradient(135deg, rgba(var(--glass-bg), 0.8) 0%, rgba(var(--glass-bg), 0.4) 100%);">
+                    <h1 style="font-size: 2rem; margin-bottom: 8px;">Welcome, <span id="user-welcome-name" class="highlight">Employee</span></h1>
+                    <p class="text-secondary">Please review the organization's acceptable AI usage policies before interacting with external platforms.</p>
+                </div>
+
+                <div class="charts-grid" style="grid-template-columns: 1fr 1fr;">
+                    <div class="table-container glass-panel fade-in">
+                        <div class="table-header">
+                            <h3><i class="fa-solid fa-scale-balanced" style="margin-right: 8px; color: var(--accent-blue)"></i> Public AI Policies</h3>
+                        </div>
+                        <div class="table-responsive custom-scrollbar" style="max-height: 400px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Service</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="user-policies-body">
+                                    <!-- Populated dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="simulator-container glass-panel fade-in" style="animation-delay: 0.2s;">
+                        <div class="table-header">
+                            <h3><i class="fa-solid fa-flask" style="margin-right: 8px; color: var(--accent-purple)"></i> Live Policy Sandbox</h3>
+                            <p class="text-secondary" style="font-size: 0.875rem; margin-top: 8px;">
+                                Test your prompts against the organization's Risk Engine before using them externally.
+                            </p>
+                        </div>
+                        <div class="simulator-form" style="margin-top: 16px;">
+                            <form id="user-sim-form" onsubmit="app.runUserSimulation(event)">
+                                <div class="form-group">
+                                    <label>AI Platform</label>
+                                    <select id="user-sim-domain" class="glass-input w-full" required>
+                                        <option value="chatgpt.com">ChatGPT</option>
+                                        <option value="claude.ai">Claude</option>
+                                        <option value="github.com/copilot">GitHub Copilot</option>
+                                        <option value="gemini.google.com">Google Gemini</option>
+                                    </select>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Prompt Text</label>
+                                    <textarea id="user-sim-input" class="glass-input w-full" rows="4" placeholder="Type your prompt here..." required></textarea>
+                                </div>
+
+                                <button type="submit" class="glass-btn primary-btn w-full" id="user-sim-submit-btn">
+                                    <i class="fa-solid fa-shield-halved"></i> Analyze Risk Level
+                                </button>
+                            </form>
+                            <div id="user-sim-result" class="sim-result mt-16" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

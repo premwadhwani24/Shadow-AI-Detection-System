@@ -1,0 +1,26 @@
+{
+    "manifest_version": 3,
+    "name": "Shadow-AI Monitor",
+    "version": "1.0",
+    "description": "Monitors and reports unauthorized AI tool usage.",
+    "permissions": [
+      "webNavigation",
+      "storage",
+      "alarms",
+      "declarativeNetRequest"
+    ],
+    "host_permissions": [
+      "<all_urls>",
+      "http://localhost:8000/*"
+    ],
+    "background": {
+      "service_worker": "background.js"
+    },
+    "content_scripts": [
+      {
+        "matches": ["<all_urls>"],
+        "js": ["content.js"],
+        "run_at": "document_end"
+      }
+    ]
+  }
